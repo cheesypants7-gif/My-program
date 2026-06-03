@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="theme-color" content="#0a0a0a"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="MY PROGRAM"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
+<title>MY PROGRAM</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Georgia,serif;background:#0a0a0a;color:#e8e8e8;min-height:100vh;padding-bottom:calc(env(safe-area-inset-bottom) + 16px)}
+button{font-family:Georgia,serif;cursor:pointer}
+ul{list-style:none}
+#app{max-width:820px;margin:0 auto}
+.mono{font-family:monospace}
+.hdr{background:#111;padding:20px 16px 0;border-bottom:2px solid #1e1e1e;position:sticky;top:0;z-index:100}
+.hdr-top{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.hdr-title{font-size:clamp(20px,5vw,34px);font-weight:900;color:#f5f0e8;line-height:1}
+.hdr-sub{font-size:9px;letter-spacing:5px;color:#555;margin-bottom:4px}
+.phase-pills{display:flex;gap:4px}
+.phase-pill{border-radius:4px;padding:5px 10px;font-size:11px;font-family:monospace;font-weight:700;letter-spacing:1px;border:1px solid;transition:all .15s}
+.phase-strip{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #1e1e1e}
+.main-tabs{display:flex;gap:0;margin-top:6px;overflow-x:auto}
+.main-tab{background:transparent;border:none;border-bottom:2px solid transparent;padding:10px 14px;font-size:11px;font-family:monospace;letter-spacing:2px;text-transform:uppercase;transition:all .15s;white-space:nowrap}
+.content{padding:16px}
+.week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:16px}
+.day-btn{border-radius:6px;padding:10px 2px;text-align:center;border:1px solid;transition:all .15s;background:#111}
+.day-label{font-size:9px;letter-spacing:2px;font-family:monospace;margin-bottom:3px}
+.day-dot{font-size:8px}
+.ex-table{background:#111;border:1px solid #1e1e1e;border-radius:10px;overflow:hidden;margin-bottom:10px}
+.ex-head{display:grid;grid-template-columns:1fr 50px 72px 1fr;padding:8px 14px;background:#0d0d0d;border-bottom:1px solid #1a1a1a}
+.ex-head span{font-size:8px;letter-spacing:3px;color:#333;text-transform:uppercase;font-family:monospace}
+.ex-row{display:grid;grid-template-columns:1fr 50px 72px 1fr;padding:11px 14px;border-bottom:1px solid #161616}
+.ex-row:last-child{border-bottom:none}
+.ex-row:nth-child(even){background:#0d0d0d}
+.ex-name{font-size:13px;color:#e8e8e8;font-weight:600}
+.ex-sets{font-size:13px;font-family:monospace;font-weight:700}
+.ex-reps{font-size:13px;color:#ccc;font-family:monospace}
+.ex-note{font-size:11px;color:#555;font-style:italic}
+.card{background:#111;border:1px solid #1e1e1e;border-radius:8px;padding:12px 14px;margin-bottom:8px}
+.card-light{background:#fff;border:1px solid #e8e2d8;border-radius:10px;overflow:hidden;margin-bottom:8px}
+.meal-head{display:flex;align-items:center;gap:8px;padding:9px 14px;background:#faf7f2;border-bottom:1px solid #eee8dc}
+.meal-time{font-size:10px;font-family:monospace;color:#bbb;min-width:54px}
+.meal-lbl{font-size:13px;font-weight:700;color:#1a1a1a}
+.meal-tag{margin-left:auto;font-size:9px;padding:2px 8px;border-radius:20px;font-family:monospace;letter-spacing:1px}
+.meal-body{padding:10px 14px;display:flex;gap:10px;flex-wrap:wrap}
+.meal-items{flex:1;min-width:150px}
+.meal-item{font-size:12px;color:#555;padding:2px 0;border-bottom:1px solid #f5f0e8;display:flex;gap:6px;align-items:center}
+.meal-item:last-child{border-bottom:none}
+.macro-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;min-width:115px;align-content:start}
+.macro-box{background:#faf7f2;border-radius:5px;padding:5px 6px;text-align:center}
+.macro-val{font-size:12px;font-weight:700;font-family:monospace}
+.macro-lbl{font-size:8px;color:#bbb;text-transform:uppercase;letter-spacing:1px}
+.totals{background:#1a1a1a;border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:8px}
+.phase-row{border-radius:8px;padding:10px 14px;cursor:pointer;display:grid;grid-template-columns:80px 1fr auto;gap:8px;align-items:center;transition:all .15s;margin-bottom:6px;border-left:3px solid}
+.supp-card{background:#fff;border-radius:10px;padding:12px 14px;border:1px solid #e8e2d8;display:flex;gap:12px;align-items:flex-start;margin-bottom:8px}
+.supp-badge{font-size:8px;font-family:monospace;letter-spacing:1px;padding:3px 7px;border-radius:4px;font-weight:700;min-width:30px;text-align:center;margin-top:2px}
+.pantry-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pantry-cell{background:#222;border-radius:8px;padding:10px 12px}
+.rest-card{background:#111;border:1px solid #1e1e1e;border-radius:10px;padding:28px 20px;text-align:center}
+.nut-callout{margin-top:10px;border-radius:8px;padding:12px 14px;border-left:3px solid}
+.sub-tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.sub-tab{border:none;border-radius:6px;padding:7px 14px;font-size:11px;font-family:monospace;letter-spacing:2px;text-transform:uppercase;transition:all .15s}
+.toggle-row{display:flex;gap:4px;margin-left:auto}
+.toggle-btn{border:none;border-radius:6px;padding:6px 12px;font-size:11px;font-weight:700;font-family:monospace;letter-spacing:1px;text-transform:capitalize;transition:all .15s}
+/* Calendar */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:4px}
+.cal-head{font-size:9px;font-family:monospace;color:#444;text-align:center;padding:4px 0;letter-spacing:1px}
+.cal-day{border-radius:6px;padding:6px 3px;text-align:center;border:1px solid #1a1a1a;background:#111;min-height:52px;cursor:pointer;transition:all .15s;position:relative}
+.cal-day:hover{border-color:#333}
+.cal-day.today{border-color:#4ade80}
+.cal-day.selected{border-color:#facc15;background:#1a1a00}
+.cal-day.other-month{opacity:0.3}
+.cal-day-num{font-size:11px;font-family:monospace;color:#888;margin-bottom:2px}
+.cal-day.today .cal-day-num{color:#4ade80;font-weight:700}
+.cal-dot-row{display:flex;gap:2px;justify-content:center;flex-wrap:wrap}
+.cal-dot{width:5px;height:5px;border-radius:50%}
+.event-list{margin-top:12px}
+.event-item{background:#111;border:1px solid #1e1e1e;border-radius:8px;padding:10px 12px;margin-bottom:6px;display:flex;align-items:center;gap:10px}
+.event-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.event-title{font-size:13px;flex:1}
+.event-time{font-size:11px;color:#555;font-family:monospace}
+.event-del{background:transparent;border:none;color:#333;font-size:16px;padding:0 4px;transition:color .15s}
+.event-del:hover{color:#ef4444}
+/* Modal */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:200;display:flex;align-items:flex-end;justify-content:center}
+.modal{background:#161616;border-radius:16px 16px 0 0;padding:20px 16px;width:100%;max-width:820px;border-top:1px solid #2a2a2a}
+.modal-title{font-size:14px;font-weight:700;margin-bottom:14px}
+.modal-input{background:#1e1e1e;border:1px solid #2a2a2a;border-radius:8px;padding:10px 12px;font-size:14px;color:#e8e8e8;width:100%;font-family:Georgia,serif;margin-bottom:8px;outline:none}
+.modal-input:focus{border-color:#555}
+.color-row{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.color-swatch{width:28px;height:28px;border-radius:50%;border:2px solid transparent;cursor:pointer;transition:all .15s}
+.color-swatch.active{border-color:#fff;transform:scale(1.15)}
+.modal-btns{display:flex;gap:8px}
+.modal-btn{flex:1;border:none;border-radius:8px;padding:12px;font-size:13px;font-weight:700;font-family:monospace;letter-spacing:1px;transition:all .15s}
+/* Advice banner */
+.advice-banner{border-radius:8px;padding:12px 14px;margin-bottom:10px;border-left:4px solid}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:#111}
+::-webkit-scrollbar-thumb{background:#2a2a2a;border-radius:2px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<script type="text/babel">
+const { useState, useEffect, useMemo } = React;
+
+// ── PHASE CONFIG ──────────────────────────────────────────
+const phases = [
+  { id:0, name:"PHASE 1", short:"P1", subtitle:"Hypertrophy Base",     weeks:"Weeks 1–2", color:"#4ade80", nutColor:"#f97316", calories:3800, protein:230, carbs:450, fat:100 },
+  { id:1, name:"PHASE 2", short:"P2", subtitle:"Strength Development", weeks:"Weeks 3–5", color:"#facc15", nutColor:"#f97316", calories:3800, protein:230, carbs:450, fat:100 },
+  { id:2, name:"PHASE 3", short:"P3", subtitle:"Power & Peaking",      weeks:"Weeks 6–7", color:"#f97316", nutColor:"#facc15", calories:3500, protein:230, carbs:400, fat:95  },
+  { id:3, name:"PHASE 4", short:"P4", subtitle:"Pre-Season Taper",     weeks:"Week 8",    color:"#60a5fa", nutColor:"#60a5fa", calories:3200, protein:220, carbs:370, fat:85  },
+];
+
+// ── TRAINING DATA ─────────────────────────────────────────
+const trainingData = [
+  { phaseId:0, restInfo:"Strength sets: 2–3 min | Accessory: 60–90s", days:[
+    { day:"MON", label:"Lower — Hypertrophy", exercises:[{name:"Back Squat",sets:"4",reps:"10",note:"70% 1RM"},{name:"Romanian Deadlift",sets:"4",reps:"10",note:""},{name:"Leg Press",sets:"3",reps:"12",note:""},{name:"Walking Lunges",sets:"3",reps:"12/leg",note:""},{name:"Leg Curl",sets:"3",reps:"12",note:""},{name:"Calf Raises",sets:"4",reps:"15",note:""}]},
+    { day:"TUE", label:"Upper — Hypertrophy", exercises:[{name:"Bench Press",sets:"4",reps:"10",note:"70% 1RM"},{name:"Barbell Row",sets:"4",reps:"10",note:""},{name:"Overhead Press",sets:"3",reps:"10",note:""},{name:"Incline DB Press",sets:"3",reps:"12",note:""},{name:"Lat Pulldown",sets:"3",reps:"12",note:""},{name:"Barbell Shrugs",sets:"3",reps:"15",note:""}]},
+    { day:"WED", label:"Conditioning", isConditioning:true, exercises:[{name:"Sled Push",sets:"6",reps:"20 yds",note:"60s rest"},{name:"Battle Ropes",sets:"4",reps:"30s",note:"45s rest"},{name:"Prowler Sprint",sets:"5",reps:"15 yds",note:"60s rest"},{name:"Farmer's Carry",sets:"4",reps:"30 yds",note:""}]},
+    { day:"THU", label:"Lower — Hypertrophy", exercises:[{name:"Trap Bar Deadlift",sets:"4",reps:"10",note:"70% 1RM"},{name:"Hack Squat",sets:"4",reps:"10",note:""},{name:"Glute-Ham Raise",sets:"3",reps:"10",note:""},{name:"Step-Ups (weighted)",sets:"3",reps:"10/leg",note:""},{name:"Tibialis Raises",sets:"3",reps:"15",note:""}]},
+    { day:"FRI", label:"Upper — Hypertrophy", exercises:[{name:"Incline Bench",sets:"4",reps:"10",note:""},{name:"Weighted Pull-Ups",sets:"4",reps:"8",note:""},{name:"DB Shoulder Press",sets:"3",reps:"12",note:""},{name:"Cable Rows",sets:"3",reps:"12",note:""},{name:"Tricep Pushdown",sets:"3",reps:"12",note:""},{name:"EZ Bar Curl",sets:"3",reps:"12",note:""}]},
+    { day:"SAT", label:"Rest & Recovery", isRest:true, exercises:[] },
+    { day:"SUN", label:"Rest & Recovery", isRest:true, exercises:[] },
+  ]},
+  { phaseId:1, restInfo:"Strength sets: 3–4 min | Accessory: 90–120s", days:[
+    { day:"MON", label:"Lower — Strength", exercises:[{name:"Back Squat",sets:"5",reps:"5",note:"80–85% 1RM"},{name:"Romanian Deadlift",sets:"4",reps:"6",note:"Heavy"},{name:"Leg Press",sets:"4",reps:"8",note:""},{name:"Reverse Lunge",sets:"3",reps:"8/leg",note:""},{name:"Calf Raises",sets:"4",reps:"12",note:"Weighted"}]},
+    { day:"TUE", label:"Upper — Strength", exercises:[{name:"Bench Press",sets:"5",reps:"5",note:"80–85% 1RM"},{name:"Barbell Row",sets:"5",reps:"5",note:"Heavy"},{name:"Overhead Press",sets:"4",reps:"5",note:"85% 1RM"},{name:"Weighted Dips",sets:"4",reps:"6",note:""},{name:"Barbell Shrugs",sets:"4",reps:"8",note:"Heavy"}]},
+    { day:"WED", label:"Conditioning", isConditioning:true, exercises:[{name:"Sled Push (heavy)",sets:"6",reps:"15 yds",note:"90s rest"},{name:"Medicine Ball Slams",sets:"4",reps:"10",note:"Explosive"},{name:"Prowler Sprint",sets:"6",reps:"15 yds",note:"60s rest"},{name:"Farmer's Carry (heavy)",sets:"4",reps:"40 yds",note:""},{name:"Bear Crawl",sets:"3",reps:"20 yds",note:""}]},
+    { day:"THU", label:"Lower — Strength", exercises:[{name:"Trap Bar Deadlift",sets:"5",reps:"5",note:"85% 1RM"},{name:"Box Squat",sets:"4",reps:"5",note:"Explosive"},{name:"Nordic Curl",sets:"4",reps:"6",note:""},{name:"Sled Drag",sets:"4",reps:"20 yds",note:""},{name:"Hip Thrust",sets:"4",reps:"8",note:""}]},
+    { day:"FRI", label:"Upper — Strength", exercises:[{name:"Close-Grip Bench",sets:"4",reps:"6",note:""},{name:"Weighted Pull-Ups",sets:"5",reps:"5",note:"Heavy"},{name:"Push Press",sets:"4",reps:"5",note:"Explosive"},{name:"DB Row",sets:"4",reps:"8",note:"Heavy"},{name:"Tricep Extension",sets:"3",reps:"10",note:""}]},
+    { day:"SAT", label:"Rest & Recovery", isRest:true, exercises:[] },
+    { day:"SUN", label:"Rest & Recovery", isRest:true, exercises:[] },
+  ]},
+  { phaseId:2, restInfo:"Power sets: 2–3 min full reset | Quality over speed", days:[
+    { day:"MON", label:"Lower — Power", exercises:[{name:"Box Jump",sets:"4",reps:"5",note:"Max height, full reset"},{name:"Back Squat",sets:"4",reps:"3",note:"90% 1RM"},{name:"Power Clean (or DB Clean)",sets:"5",reps:"3",note:"Explosive"},{name:"Broad Jump",sets:"4",reps:"4",note:""},{name:"RDL",sets:"3",reps:"6",note:""}]},
+    { day:"TUE", label:"Upper — Power", exercises:[{name:"Medicine Ball Chest Pass",sets:"4",reps:"6",note:"Wall or partner"},{name:"Bench Press",sets:"4",reps:"3",note:"90% 1RM"},{name:"Push Press",sets:"5",reps:"3",note:"Explosive"},{name:"Barbell Row (explosive)",sets:"4",reps:"4",note:""},{name:"Plyo Push-Up",sets:"3",reps:"6",note:""}]},
+    { day:"WED", label:"Conditioning + Agility", isConditioning:true, exercises:[{name:"40-Yard Sled Sprint",sets:"6",reps:"40 yds",note:"2 min rest"},{name:"Lateral Shuffle (cones)",sets:"5",reps:"10 yds x2",note:""},{name:"Prowler Sprint",sets:"6",reps:"20 yds",note:"90s rest"},{name:"Tire Flip",sets:"4",reps:"5 flips",note:"If available"},{name:"Heavy Carries",sets:"3",reps:"40 yds",note:""}]},
+    { day:"THU", label:"Lower — Power", exercises:[{name:"Trap Bar Deadlift",sets:"4",reps:"3",note:"90% 1RM"},{name:"Hang Power Clean",sets:"5",reps:"3",note:"Explosive"},{name:"Depth Jump",sets:"4",reps:"4",note:""},{name:"Sled Push Sprint",sets:"5",reps:"20 yds",note:""},{name:"Hip Thrust",sets:"3",reps:"6",note:"Heavy + explosive"}]},
+    { day:"FRI", label:"Upper — Power", exercises:[{name:"Floor Press",sets:"4",reps:"3",note:"90% 1RM"},{name:"Weighted Pull-Up (explosive)",sets:"4",reps:"4",note:""},{name:"DB Push Press",sets:"4",reps:"5",note:""},{name:"Band-Resisted Rows",sets:"4",reps:"6",note:""},{name:"Overhead Med Ball Slam",sets:"4",reps:"8",note:""}]},
+    { day:"SAT", label:"Rest & Recovery", isRest:true, exercises:[] },
+    { day:"SUN", label:"Rest & Recovery", isRest:true, exercises:[] },
+  ]},
+  { phaseId:3, restInfo:"All sets: 3 min | Feel fresh, not gassed", days:[
+    { day:"MON", label:"Lower — Taper", exercises:[{name:"Back Squat",sets:"3",reps:"3",note:"85% 1RM — feel sharp"},{name:"RDL",sets:"3",reps:"5",note:""},{name:"Box Jump",sets:"3",reps:"3",note:"Max effort"}]},
+    { day:"TUE", label:"Upper — Taper", exercises:[{name:"Bench Press",sets:"3",reps:"3",note:"85% 1RM"},{name:"Barbell Row",sets:"3",reps:"4",note:""},{name:"Push Press",sets:"3",reps:"3",note:"Explosive"}]},
+    { day:"WED", label:"Light Conditioning", isConditioning:true, exercises:[{name:"Sled Push (moderate)",sets:"4",reps:"20 yds",note:"Easy pace"},{name:"Lateral Agility Drills",sets:"3",reps:"10 yds",note:""},{name:"Mobility / Foam Roll",sets:"1",reps:"15 min",note:"Full body"}]},
+    { day:"THU", label:"Lower — Taper", exercises:[{name:"Trap Bar Deadlift",sets:"3",reps:"3",note:"85% 1RM"},{name:"Hip Thrust",sets:"3",reps:"5",note:""},{name:"Broad Jump",sets:"3",reps:"3",note:""}]},
+    { day:"FRI", label:"Upper — Taper", exercises:[{name:"Incline Bench",sets:"3",reps:"4",note:""},{name:"Weighted Pull-Up",sets:"3",reps:"4",note:""},{name:"Med Ball Chest Pass",sets:"3",reps:"6",note:"Stay explosive"}]},
+    { day:"SAT", label:"Rest & Recovery", isRest:true, exercises:[] },
+    { day:"SUN", label:"Rest & Recovery", isRest:true, exercises:[] },
+  ]},
+];
+
+// ── MEAL PLANS ────────────────────────────────────────────
+const mealPlans = {
+  0:{
+    training:[
+      {time:"7:00 AM",label:"Breakfast",tag:"Wake-up fuel",items:["4 whole eggs + 3 egg whites scrambled","1 cup oats with honey & banana","1 cup whole milk","1 handful blueberries"],macros:{cal:780,p:52,c:88,f:22}},
+      {time:"10:00 AM",label:"Mid-Morning",tag:"Pre-lift",items:["2 cups Greek yogurt (whole)","1 cup granola","1 tbsp peanut butter","1 apple"],macros:{cal:620,p:35,c:78,f:18}},
+      {time:"12:30 PM",label:"Pre-Workout",tag:"30–60 min before",items:["2 cups white rice","6oz chicken breast","1 cup steamed broccoli","Drizzle olive oil"],macros:{cal:640,p:52,c:78,f:10}},
+      {time:"3:30 PM",label:"Post-Workout",tag:"Within 30 min",items:["2 scoops whey protein shake (milk)","1 large banana","1 cup white rice or rice cakes"],macros:{cal:540,p:50,c:72,f:6}},
+      {time:"6:30 PM",label:"Dinner",tag:"Big meal",items:["8oz lean ground beef or steak","2 cups sweet potato","2 cups mixed vegetables","1 tbsp butter"],macros:{cal:780,p:52,c:85,f:26}},
+      {time:"9:30 PM",label:"Evening",tag:"Recovery",items:["1.5 cups cottage cheese","1 tbsp almond butter","½ cup berries"],macros:{cal:420,p:38,c:28,f:18}},
+    ],
+    rest:[
+      {time:"8:00 AM",label:"Breakfast",tag:"Slower start",items:["3 whole eggs + 2 egg whites","2 slices sourdough toast","½ avocado","1 cup orange juice"],macros:{cal:640,p:38,c:65,f:24}},
+      {time:"11:00 AM",label:"Mid-Morning",tag:"Light snack",items:["1 cup Greek yogurt","1 handful mixed nuts","1 banana"],macros:{cal:430,p:22,c:48,f:16}},
+      {time:"1:30 PM",label:"Lunch",tag:"Main meal",items:["6oz grilled salmon","1.5 cups quinoa","Large salad + olive oil dressing","1 cup steamed veg"],macros:{cal:720,p:52,c:68,f:24}},
+      {time:"4:00 PM",label:"Afternoon",tag:"Snack",items:["2 rice cakes","4oz deli turkey","1 tbsp almond butter"],macros:{cal:340,p:28,c:28,f:12}},
+      {time:"7:00 PM",label:"Dinner",tag:"Recovery focus",items:["7oz chicken thighs","1.5 cups brown rice","1 cup roasted vegetables","Side salad"],macros:{cal:690,p:52,c:72,f:18}},
+      {time:"9:00 PM",label:"Evening",tag:"Overnight recovery",items:["1 cup cottage cheese","½ scoop casein protein (optional)","1 tbsp peanut butter"],macros:{cal:360,p:38,c:18,f:14}},
+    ],
+  },
+  1:{
+    training:[
+      {time:"7:00 AM",label:"Breakfast",tag:"Wake-up fuel",items:["4 whole eggs scrambled","1 cup oats + honey","1 cup whole milk"],macros:{cal:780,p:52,c:88,f:22}},
+      {time:"10:00 AM",label:"Mid-Morning",tag:"Pre-lift",items:["2 cups Greek yogurt (whole)","1 cup granola","1 tbsp peanut butter","1 apple"],macros:{cal:620,p:35,c:78,f:18}},
+      {time:"12:30 PM",label:"Pre-Workout",tag:"30–60 min before",items:["2 cups white rice","6oz chicken breast","1 cup steamed broccoli","Drizzle olive oil"],macros:{cal:640,p:52,c:78,f:10}},
+      {time:"3:30 PM",label:"Post-Workout",tag:"Within 30 min",items:["2 scoops whey protein shake (milk)","1 large banana","1 cup white rice or rice cakes"],macros:{cal:540,p:50,c:72,f:6}},
+      {time:"6:30 PM",label:"Dinner",tag:"Big meal",items:["8oz lean ground beef or steak","2 cups sweet potato","2 cups mixed vegetables","1 tbsp butter"],macros:{cal:780,p:52,c:85,f:26}},
+      {time:"9:30 PM",label:"Evening",tag:"Recovery",items:["1.5 cups cottage cheese","1 tbsp almond butter","½ cup berries"],macros:{cal:420,p:38,c:28,f:18}},
+    ],
+    rest:[
+      {time:"8:00 AM",label:"Breakfast",tag:"Recovery day",items:["3 eggs + spinach omelette","1 slice whole grain toast","1 orange"],macros:{cal:460,p:30,c:42,f:18}},
+      {time:"11:00 AM",label:"Snack",tag:"",items:["1 cup Greek yogurt","1 handful walnuts","Apple"],macros:{cal:390,p:20,c:38,f:16}},
+      {time:"1:30 PM",label:"Lunch",tag:"Main meal",items:["6oz tuna or chicken","1 cup quinoa","Large salad","Olive oil dressing"],macros:{cal:640,p:50,c:58,f:20}},
+      {time:"4:00 PM",label:"Snack",tag:"",items:["Protein shake (water)","Rice cake + almond butter"],macros:{cal:310,p:28,c:24,f:10}},
+      {time:"7:00 PM",label:"Dinner",tag:"Lighter",items:["6oz salmon","1 cup brown rice","Roasted veg","Side salad"],macros:{cal:620,p:48,c:58,f:20}},
+      {time:"9:00 PM",label:"Evening",tag:"Overnight",items:["1 cup cottage cheese","1 tbsp peanut butter"],macros:{cal:300,p:30,c:14,f:14}},
+    ],
+  },
+  2:{
+    training:[
+      {time:"7:00 AM",label:"Breakfast",tag:"Power phase",items:["4 whole eggs scrambled","1 cup oats + honey","1 cup whole milk"],macros:{cal:680,p:46,c:72,f:20}},
+      {time:"10:00 AM",label:"Mid-Morning",tag:"Pre-lift",items:["Greek yogurt 1.5 cups","1 banana","1 tbsp peanut butter"],macros:{cal:480,p:28,c:58,f:14}},
+      {time:"12:30 PM",label:"Pre-Workout",tag:"30–60 min before",items:["1.5 cups white rice","6oz chicken breast","1 cup vegetables"],macros:{cal:570,p:50,c:64,f:8}},
+      {time:"3:30 PM",label:"Post-Workout",tag:"Within 30 min",items:["2 scoops whey shake","1 banana","Rice cakes x2"],macros:{cal:490,p:48,c:60,f:5}},
+      {time:"6:30 PM",label:"Dinner",tag:"Big meal",items:["7oz steak or salmon","1.5 cups sweet potato","2 cups greens + olive oil"],macros:{cal:720,p:52,c:70,f:26}},
+      {time:"9:30 PM",label:"Evening",tag:"Recovery",items:["1 cup cottage cheese","½ cup berries","1 tbsp almond butter"],macros:{cal:380,p:34,c:26,f:16}},
+    ],
+    rest:[
+      {time:"8:00 AM",label:"Breakfast",tag:"Recovery day",items:["3 eggs + spinach omelette","1 slice whole grain toast","1 orange"],macros:{cal:460,p:30,c:42,f:18}},
+      {time:"11:00 AM",label:"Snack",tag:"",items:["1 cup Greek yogurt","1 handful walnuts","Apple"],macros:{cal:390,p:20,c:38,f:16}},
+      {time:"1:30 PM",label:"Lunch",tag:"Main meal",items:["6oz tuna or chicken","1 cup quinoa","Large salad","Olive oil dressing"],macros:{cal:640,p:50,c:58,f:20}},
+      {time:"4:00 PM",label:"Snack",tag:"",items:["Protein shake (water)","Rice cake + almond butter"],macros:{cal:310,p:28,c:24,f:10}},
+      {time:"7:00 PM",label:"Dinner",tag:"Lighter",items:["6oz salmon","1 cup brown rice","Roasted veg","Side salad"],macros:{cal:620,p:48,c:58,f:20}},
+      {time:"9:00 PM",label:"Evening",tag:"Overnight",items:["1 cup cottage cheese","1 tbsp peanut butter"],macros:{cal:300,p:30,c:14,f:14}},
+    ],
+  },
+  3:{
+    training:[
+      {time:"7:00 AM",label:"Breakfast",tag:"Taper week",items:["3 whole eggs + 2 whites","¾ cup oats","1 cup whole milk"],macros:{cal:580,p:42,c:60,f:18}},
+      {time:"10:00 AM",label:"Mid-Morning",tag:"",items:["1 cup Greek yogurt","1 banana","1 tsp honey"],macros:{cal:360,p:22,c:52,f:6}},
+      {time:"12:30 PM",label:"Pre-Workout",tag:"Light & fast",items:["1 cup white rice","5oz chicken breast","Handful spinach"],macros:{cal:480,p:44,c:52,f:6}},
+      {time:"3:30 PM",label:"Post-Workout",tag:"Quick recovery",items:["1.5 scoops whey shake (milk)","1 banana"],macros:{cal:400,p:38,c:48,f:5}},
+      {time:"6:30 PM",label:"Dinner",tag:"Quality focus",items:["7oz salmon or lean steak","1 cup sweet potato","2 cups greens"],macros:{cal:640,p:50,c:56,f:22}},
+      {time:"9:00 PM",label:"Evening",tag:"Sleep recovery",items:["1 cup cottage cheese","½ cup berries"],macros:{cal:280,p:28,c:22,f:8}},
+    ],
+    rest:[
+      {time:"8:00 AM",label:"Breakfast",tag:"",items:["3 eggs","1 slice toast","½ avocado","Coffee"],macros:{cal:440,p:22,c:30,f:24}},
+      {time:"11:00 AM",label:"Snack",tag:"",items:["Protein shake","Apple"],macros:{cal:280,p:26,c:30,f:4}},
+      {time:"1:30 PM",label:"Lunch",tag:"",items:["5oz chicken","1 cup quinoa","Large salad + olive oil"],macros:{cal:580,p:46,c:52,f:18}},
+      {time:"4:00 PM",label:"Snack",tag:"",items:["1 cup Greek yogurt","Handful almonds"],macros:{cal:320,p:20,c:22,f:14}},
+      {time:"7:00 PM",label:"Dinner",tag:"",items:["6oz lean protein","1 cup rice","Roasted veg"],macros:{cal:560,p:46,c:52,f:14}},
+      {time:"9:00 PM",label:"Evening",tag:"",items:["Cottage cheese","Almond butter"],macros:{cal:260,p:24,c:10,f:12}},
+    ],
+  },
+};
+
+const supplements = [
+  {name:"Creatine Monohydrate",dose:"5g daily",timing:"Any time — consistency matters",priority:"HIGH",note:"Most proven supplement for strength & size. Take every day."},
+  {name:"Whey Protein",dose:"1–2 scoops",timing:"Post-workout within 30 min",priority:"HIGH",note:"Hit your protein target. Don't overthink it."},
+  {name:"Caffeine / Pre-Workout",dose:"150–200mg",timing:"30–45 min pre-lift",priority:"MED",note:"Coffee works fine. Avoid late afternoon to protect sleep."},
+  {name:"Omega-3 Fish Oil",dose:"2–3g EPA/DHA",timing:"With meals",priority:"MED",note:"Reduces inflammation, supports joint health during heavy training."},
+  {name:"Vitamin D3 + K2",dose:"2000–4000 IU D3",timing:"Morning with food",priority:"MED",note:"Supports testosterone, recovery, and immunity."},
+  {name:"Magnesium Glycinate",dose:"300–400mg",timing:"Before bed",priority:"MED",note:"Improves sleep quality and muscle recovery overnight."},
+];
+
+// ── CALENDAR HELPERS ──────────────────────────────────────
+const EVENT_COLORS = ["#4ade80","#facc15","#f97316","#60a5fa","#a78bfa","#f472b6","#ef4444","#fb923c"];
+
+const toKey = (d) => {
+  const y = d.getFullYear(), m = String(d.getMonth()+1).padStart(2,'0'), dd = String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${dd}`;
+};
+
+const DEFAULT_EVENTS = [
+  {id:"c1", date:"2026-06-02", title:"Practice", time:"8:00–10:00 AM", color:"#f97316", type:"camp"},
+  {id:"c2", date:"2026-06-03", title:"Weights + Practice", time:"7:00–10:00 AM", color:"#ef4444", type:"camp_weights"},
+  {id:"c3", date:"2026-06-04", title:"Practice", time:"8:00–10:00 AM", color:"#f97316", type:"camp"},
+  {id:"c4", date:"2026-06-08", title:"Weights + Practice", time:"7:00–10:00 AM", color:"#ef4444", type:"camp_weights"},
+  {id:"c5", date:"2026-06-09", title:"Practice", time:"8:00–10:00 AM", color:"#f97316", type:"camp"},
+  {id:"c6", date:"2026-06-10", title:"Weights + Practice", time:"7:00–10:00 AM", color:"#ef4444", type:"camp_weights"},
+  {id:"c7", date:"2026-06-11", title:"Practice + possible scrimmage vs Eaglecrest", time:"8:00–10:00 AM", color:"#a78bfa", type:"camp"},
+  {id:"c8", date:"2026-06-12", title:"Scrimmage vs Eaglecrest (TBD)", time:"TBD", color:"#a78bfa", type:"game"},
+];
+
+function loadEvents() {
+  try {
+    const saved = localStorage.getItem("mp_events");
+    if (saved) return JSON.parse(saved);
+  } catch(e){}
+  return DEFAULT_EVENTS;
+}
+
+function saveEvents(evts) {
+  try { localStorage.setItem("mp_events", JSON.stringify(evts)); } catch(e){}
+}
+
+// Given events on a date, return workout advice
+function getDayAdvice(dayEvents) {
+  if (!dayEvents.length) return null;
+  const hasWeights = dayEvents.some(e => e.type === "camp_weights");
+  const hasPractice = dayEvents.some(e => e.type === "camp" || e.type === "camp_weights");
+  const hasGame = dayEvents.some(e => e.type === "game");
+  if (hasGame) return { color:"#a78bfa", icon:"🏈", title:"Game / Scrimmage Day", msg:"Skip the gym entirely. Eat at maintenance, stay hydrated, sleep well tonight." };
+  if (hasWeights) return { color:"#ef4444", icon:"⚠️", title:"Weights + Practice Day", msg:"You're already lifting at camp. Skip your gym session today — double lifting kills recovery. Eat your full training-day macros." };
+  if (hasPractice) return { color:"#f97316", icon:"🏟️", title:"Practice Day", msg:"Practice counts as conditioning. You can do a short accessory session (30–40 min, no heavy compounds) later if energy allows." };
+  return null;
+}
+
+// ── MAIN APP ──────────────────────────────────────────────
+function App() {
+  const [activePhase, setActivePhase] = useState(0);
+  const [mainTab, setMainTab]         = useState("schedule");
+  const [activeDay, setActiveDay]     = useState(0);
+  const [nutTab, setNutTab]           = useState("meals");
+  const [dayType, setDayType]         = useState("training");
+
+  // Calendar state
+  const today = useMemo(() => new Date(), []);
+  const [calYear, setCalYear]   = useState(today.getFullYear());
+  const [calMonth, setCalMonth] = useState(today.getMonth());
+  const [selDate, setSelDate]   = useState(toKey(today));
+  const [events, setEvents]     = useState(loadEvents);
+  const [showModal, setShowModal] = useState(false);
+  const [newTitle, setNewTitle]   = useState("");
+  const [newTime, setNewTime]     = useState("");
+  const [newColor, setNewColor]   = useState(EVENT_COLORS[0]);
+  const [newType, setNewType]     = useState("custom");
+
+  useEffect(() => { saveEvents(events); }, [events]);
+
+  const phase    = phases[activePhase];
+  const training = trainingData[activePhase];
+  const day      = training.days[activeDay];
+  const meals    = mealPlans[activePhase][dayType];
+  const tot      = meals.reduce((a,m)=>({cal:a.cal+m.macros.cal,p:a.p+m.macros.p,c:a.c+m.macros.c,f:a.f+m.macros.f}),{cal:0,p:0,c:0,f:0});
+  const C  = phase.color;
+  const NC = phase.nutColor;
+
+  // Events indexed by date key
+  const eventsByDate = useMemo(() => {
+    const map = {};
+    events.forEach(e => { if (!map[e.date]) map[e.date] = []; map[e.date].push(e); });
+    return map;
+  }, [events]);
+
+  const selEvents = eventsByDate[selDate] || [];
+  const todayKey  = toKey(today);
+  const todayEvents = eventsByDate[todayKey] || [];
+  const todayAdvice = getDayAdvice(todayEvents);
+
+  // Calendar grid
+  const calDays = useMemo(() => {
+    const first = new Date(calYear, calMonth, 1);
+    const start = new Date(first);
+    start.setDate(start.getDate() - start.getDay());
+    const days = [];
+    for (let i = 0; i < 42; i++) {
+      const d = new Date(start);
+      d.setDate(start.getDate() + i);
+      days.push(d);
+    }
+    return days;
+  }, [calYear, calMonth]);
+
+  const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+  function addEvent() {
+    if (!newTitle.trim()) return;
+    const e = { id: Date.now().toString(), date: selDate, title: newTitle.trim(), time: newTime.trim(), color: newColor, type: newType };
+    setEvents(prev => [...prev, e]);
+    setNewTitle(""); setNewTime(""); setNewColor(EVENT_COLORS[0]); setNewType("custom");
+    setShowModal(false);
+  }
+
+  function delEvent(id) { setEvents(prev => prev.filter(e => e.id !== id)); }
+
+  const selAdvice = getDayAdvice(selEvents);
+
+  return (
+    <div id="app">
+      {/* HEADER */}
+      <div className="hdr" style={{borderBottomColor:C+'44'}}>
+        <div className="hdr-top">
+          <div>
+            <div className="hdr-sub mono">LINEMAN · PRE-SEASON · 8 WEEKS</div>
+            <div className="hdr-title">MY <span style={{color:C}}>PROGRAM</span></div>
+          </div>
+          <div className="phase-pills">
+            {phases.map((p,i)=>(
+              <button key={i} className="phase-pill" onClick={()=>{setActivePhase(i);setActiveDay(0);}}
+                style={{background:activePhase===i?p.color:'#1a1a1a',color:activePhase===i?'#000':'#555',borderColor:activePhase===i?p.color:'#2a2a2a'}}>
+                {p.short}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="phase-strip">
+          <span className="mono" style={{color:C,fontSize:10,letterSpacing:3}}>{phase.name}</span>
+          <span style={{fontSize:13,fontWeight:700}}>{phase.subtitle}</span>
+          <span className="mono" style={{color:'#444',fontSize:10,marginLeft:'auto'}}>{phase.weeks}</span>
+        </div>
+        <div className="main-tabs">
+          {[["schedule","📅 Schedule"],["nutrition","🥩 Nutrition"],["calendar","🗓 Calendar"]].map(([t,l])=>(
+            <button key={t} className="main-tab mono" onClick={()=>setMainTab(t)}
+              style={{color:mainTab===t?C:'#555',borderBottomColor:mainTab===t?C:'transparent'}}>
+              {l}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="content">
+
+        {/* ══ SCHEDULE TAB ══ */}
+        {mainTab==="schedule" && (
+          <div>
+            {/* Today's camp advisory */}
+            {todayAdvice && (
+              <div className="advice-banner" style={{background:todayAdvice.color+'18',borderLeftColor:todayAdvice.color,marginBottom:12}}>
+                <div style={{fontSize:9,letterSpacing:3,color:'#444',fontFamily:'monospace',marginBottom:4}}>TODAY'S CAMP ADVISORY</div>
+                <div style={{display:'flex',gap:8,alignItems:'center'}}>
+                  <span style={{fontSize:18}}>{todayAdvice.icon}</span>
+                  <div>
+                    <div style={{fontSize:13,fontWeight:700,color:todayAdvice.color}}>{todayAdvice.title}</div>
+                    <div style={{fontSize:12,color:'#aaa',marginTop:2,lineHeight:1.5}}>{todayAdvice.msg}</div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div className="week-grid">
+              {training.days.map((d,i)=>(
+                <button key={i} className="day-btn"
+                  style={{borderColor:activeDay===i&&!d.isRest?C:'#1e1e1e',background:activeDay===i?'#1e1e1e':'#111'}}
+                  onClick={()=>!d.isRest&&setActiveDay(i)}>
+                  <div className="day-label mono" style={{color:d.isRest?'#2a2a2a':activeDay===i?C:'#555'}}>{d.day}</div>
+                  <div className="day-dot" style={{color:d.isRest?'#2a2a2a':d.isConditioning?'#a78bfa':C}}>
+                    {d.isRest?'—':d.isConditioning?'⚡':'●'}
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            {day.isRest ? (
+              <div className="rest-card">
+                <div style={{fontSize:28,marginBottom:10}}>😴</div>
+                <div style={{fontSize:16,fontWeight:700,marginBottom:6}}>Rest & Recovery</div>
+                <div style={{fontSize:13,color:'#555',lineHeight:1.7}}>Sleep 8–9 hrs · Light mobility · Hydrate<br/><span style={{color:'#444'}}>Recovery is when you actually grow.</span></div>
+              </div>
+            ) : (
+              <div>
+                <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:10}}>
+                  <span className="mono" style={{background:C,color:'#000',fontSize:10,fontWeight:700,padding:'3px 10px',borderRadius:3}}>{day.day}</span>
+                  <span style={{fontSize:14,fontWeight:700}}>{day.label}</span>
+                  {day.isConditioning&&<span className="mono" style={{marginLeft:'auto',fontSize:9,color:'#a78bfa',letterSpacing:2}}>CONDITIONING ⚡</span>}
+                </div>
+                <div className="ex-table">
+                  <div className="ex-head"><span>Exercise</span><span>Sets</span><span>Reps</span><span>Notes</span></div>
+                  {day.exercises.map((ex,i)=>(
+                    <div key={i} className="ex-row" style={{background:i%2===0?'transparent':'#0d0d0d'}}>
+                      <span className="ex-name">{ex.name}</span>
+                      <span className="ex-sets" style={{color:C}}>{ex.sets}</span>
+                      <span className="ex-reps">{ex.reps}</span>
+                      <span className="ex-note">{ex.note||'—'}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="card" style={{fontSize:12,color:'#666'}}>
+                  <span className="mono" style={{fontSize:8,letterSpacing:3,color:'#333',marginRight:8}}>REST</span>
+                  {training.restInfo}
+                </div>
+                <div className="nut-callout" style={{background:'#0d1a0d',borderColor:NC+'44',borderLeftColor:NC}}>
+                  <div className="mono" style={{fontSize:8,letterSpacing:3,color:'#444',marginBottom:6}}>TODAY'S NUTRITION TARGET</div>
+                  <div style={{display:'flex',gap:14,flexWrap:'wrap',alignItems:'center'}}>
+                    {[{l:"Calories",v:`${phase.calories} kcal`,c:NC},{l:"Protein",v:`${phase.protein}g`,c:'#4ade80'},{l:"Carbs",v:`${phase.carbs}g`,c:'#60a5fa'},{l:"Fat",v:`${phase.fat}g`,c:'#f472b6'}].map(m=>(
+                      <div key={m.l}>
+                        <div style={{fontSize:14,fontWeight:900,color:m.c,fontFamily:'monospace'}}>{m.v}</div>
+                        <div style={{fontSize:8,color:'#444',textTransform:'uppercase',letterSpacing:1}}>{m.l}</div>
+                      </div>
+                    ))}
+                    <button onClick={()=>setMainTab('nutrition')}
+                      style={{marginLeft:'auto',background:'transparent',border:`1px solid ${NC}55`,color:NC,borderRadius:6,padding:'4px 12px',fontSize:10,fontFamily:'monospace',cursor:'pointer',letterSpacing:1}}>
+                      MEALS →
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div style={{marginTop:18}}>
+              <div className="mono" style={{fontSize:8,letterSpacing:4,color:'#333',marginBottom:10}}>8-WEEK OVERVIEW</div>
+              {phases.map((p,i)=>(
+                <div key={i} className="phase-row"
+                  style={{background:activePhase===i?'#161616':'#0d0d0d',border:`1px solid ${activePhase===i?p.color+'55':'#1a1a1a'}`,borderLeftColor:p.color}}
+                  onClick={()=>{setActivePhase(i);setActiveDay(0);}}>
+                  <span className="mono" style={{fontSize:10,color:p.color,letterSpacing:2}}>{p.name}</span>
+                  <span style={{fontSize:12,color:'#ccc'}}>{p.subtitle}</span>
+                  <span className="mono" style={{fontSize:10,color:'#444'}}>{p.weeks}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ══ NUTRITION TAB ══ */}
+        {mainTab==="nutrition" && (
+          <div>
+            <div style={{background:'#1a1a1a',borderRadius:10,padding:'14px 16px',marginBottom:12,borderLeft:`4px solid ${NC}`}}>
+              <div className="mono" style={{fontSize:8,letterSpacing:4,color:'#555',marginBottom:10}}>DAILY TARGETS — {phase.name}</div>
+              <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:8}}>
+                {[{l:"Calories",v:phase.calories,u:"kcal",c:NC},{l:"Protein",v:phase.protein,u:"g",c:'#4ade80'},{l:"Carbs",v:phase.carbs,u:"g",c:'#60a5fa'},{l:"Fat",v:phase.fat,u:"g",c:'#f472b6'}].map(m=>(
+                  <div key={m.l} style={{textAlign:'center'}}>
+                    <div style={{fontSize:'clamp(14px,3.5vw,22px)',fontWeight:900,color:m.c,fontFamily:'monospace'}}>{m.v}</div>
+                    <div style={{fontSize:8,color:'#555'}}>{m.u}</div>
+                    <div style={{fontSize:7,color:'#444',letterSpacing:2,textTransform:'uppercase',fontFamily:'monospace'}}>{m.l}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="sub-tabs">
+              {["meals","supplements"].map(t=>(
+                <button key={t} className="sub-tab" onClick={()=>setNutTab(t)}
+                  style={{background:nutTab===t?'#1a1a1a':'#ede8df',color:nutTab===t?NC:'#888'}}>{t}</button>
+              ))}
+              {nutTab==="meals"&&(
+                <div className="toggle-row">
+                  {["training","rest"].map(type=>(
+                    <button key={type} className="toggle-btn" onClick={()=>setDayType(type)}
+                      style={{background:dayType===type?NC:'#ede8df',color:dayType===type?'#000':'#888'}}>{type}</button>
+                  ))}
+                </div>
+              )}
+            </div>
+            {nutTab==="meals"&&(
+              <div>
+                {meals.map((meal,i)=>(
+                  <div key={i} className="card-light">
+                    <div className="meal-head">
+                      <span className="meal-time">{meal.time}</span>
+                      <span className="meal-lbl">{meal.label}</span>
+                      {meal.tag&&<span className="meal-tag" style={{color:NC,background:NC+'18'}}>{meal.tag}</span>}
+                    </div>
+                    <div className="meal-body">
+                      <ul className="meal-items">
+                        {meal.items.map((item,j)=>(
+                          <li key={j} className="meal-item"><span style={{color:NC,fontSize:8}}>▸</span>{item}</li>
+                        ))}
+                      </ul>
+                      <div className="macro-grid">
+                        {[{l:"kcal",v:meal.macros.cal,c:NC},{l:"prot",v:`${meal.macros.p}g`,c:'#4ade80'},{l:"carb",v:`${meal.macros.c}g`,c:'#60a5fa'},{l:"fat",v:`${meal.macros.f}g`,c:'#f472b6'}].map(m=>(
+                          <div key={m.l} className="macro-box"><div className="macro-val" style={{color:m.c}}>{m.v}</div><div className="macro-lbl">{m.l}</div></div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                <div className="totals">
+                  <span className="mono" style={{fontSize:8,letterSpacing:3,color:'#444',textTransform:'uppercase'}}>Daily Total</span>
+                  {[{l:"kcal",v:tot.cal,c:NC},{l:"protein",v:`${tot.p}g`,c:'#4ade80'},{l:"carbs",v:`${tot.c}g`,c:'#60a5fa'},{l:"fat",v:`${tot.f}g`,c:'#f472b6'}].map(m=>(
+                    <div key={m.l} style={{textAlign:'center'}}>
+                      <div style={{fontSize:16,fontWeight:900,color:m.c,fontFamily:'monospace'}}>{m.v}</div>
+                      <div style={{fontSize:7,color:'#444',textTransform:'uppercase',letterSpacing:1}}>{m.l}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+            {nutTab==="supplements"&&(
+              <div>
+                {supplements.map((s,i)=>(
+                  <div key={i} className="supp-card">
+                    <div className="supp-badge" style={{background:s.priority==="HIGH"?NC:'#e8e2d8',color:s.priority==="HIGH"?'#000':'#888'}}>{s.priority}</div>
+                    <div style={{flex:1}}>
+                      <div style={{display:'flex',gap:8,alignItems:'baseline',flexWrap:'wrap'}}>
+                        <span style={{fontSize:13,fontWeight:700,color:'#1a1a1a'}}>{s.name}</span>
+                        <span className="mono" style={{fontSize:11,color:NC}}>{s.dose}</span>
+                      </div>
+                      <div style={{fontSize:11,color:'#aaa',marginTop:1,fontStyle:'italic'}}>⏱ {s.timing}</div>
+                      <div style={{fontSize:12,color:'#666',marginTop:4,lineHeight:1.5}}>{s.note}</div>
+                    </div>
+                  </div>
+                ))}
+                <div style={{background:'#1a1a1a',borderRadius:10,padding:'14px 14px',marginTop:4}}>
+                  <div className="mono" style={{fontSize:8,letterSpacing:4,color:'#444',marginBottom:10}}>PANTRY STAPLES</div>
+                  <div className="pantry-grid">
+                    {[["Proteins","Eggs, chicken breast, lean beef, salmon, tuna, Greek yogurt, cottage cheese, whey"],["Carbs","White rice, oats, sweet potato, quinoa, sourdough, banana, rice cakes"],["Fats","Olive oil, avocado, almond butter, peanut butter, whole milk, almonds"],["Veg & Fruit","Spinach, broccoli, mixed greens, blueberries, oranges, bananas"]].map(([cat,items])=>(
+                      <div key={cat} className="pantry-cell">
+                        <div className="mono" style={{fontSize:8,color:NC,letterSpacing:2,marginBottom:5}}>{cat.toUpperCase()}</div>
+                        <div style={{fontSize:11,color:'#aaa',lineHeight:1.6}}>{items}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ══ CALENDAR TAB ══ */}
+        {mainTab==="calendar" && (
+          <div>
+            {/* Month nav */}
+            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:12}}>
+              <button onClick={()=>{let m=calMonth-1,y=calYear;if(m<0){m=11;y--;}setCalMonth(m);setCalYear(y);}}
+                style={{background:'#1a1a1a',border:'1px solid #2a2a2a',color:'#888',borderRadius:6,padding:'6px 12px',fontSize:16}}>‹</button>
+              <div style={{fontSize:14,fontWeight:700,fontFamily:'monospace',letterSpacing:2}}>{monthNames[calMonth]} {calYear}</div>
+              <button onClick={()=>{let m=calMonth+1,y=calYear;if(m>11){m=0;y++;}setCalMonth(m);setCalYear(y);}}
+                style={{background:'#1a1a1a',border:'1px solid #2a2a2a',color:'#888',borderRadius:6,padding:'6px 12px',fontSize:16}}>›</button>
+            </div>
+
+            {/* Day headers */}
+            <div className="cal-grid" style={{marginBottom:2}}>
+              {["Su","Mo","Tu","We","Th","Fr","Sa"].map(d=>(
+                <div key={d} className="cal-head">{d}</div>
+              ))}
+            </div>
+
+            {/* Calendar grid */}
+            <div className="cal-grid" style={{marginBottom:14}}>
+              {calDays.map((d,i)=>{
+                const key = toKey(d);
+                const isToday = key === todayKey;
+                const isSel   = key === selDate;
+                const isOther = d.getMonth() !== calMonth;
+                const dayEvts = eventsByDate[key] || [];
+                return (
+                  <div key={i} className={`cal-day${isToday?' today':''}${isSel?' selected':''}${isOther?' other-month':''}`}
+                    onClick={()=>setSelDate(key)}>
+                    <div className="cal-day-num" style={{color:isToday?C:isOther?'#2a2a2a':'#888'}}>{d.getDate()}</div>
+                    <div className="cal-dot-row">
+                      {dayEvts.slice(0,4).map((e,j)=>(
+                        <div key={j} className="cal-dot" style={{background:e.color}}/>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Selected date panel */}
+            <div style={{background:'#111',border:`1px solid ${selDate===todayKey?C+'44':'#1e1e1e'}`,borderRadius:10,padding:'12px 14px',marginBottom:10}}>
+              <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:10}}>
+                <div>
+                  <div className="mono" style={{fontSize:9,letterSpacing:3,color:'#444',marginBottom:2}}>SELECTED DATE</div>
+                  <div style={{fontSize:14,fontWeight:700,color: selDate===todayKey?C:'#e8e8e8'}}>
+                    {new Date(selDate+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}
+                    {selDate===todayKey&&<span className="mono" style={{fontSize:9,color:C,marginLeft:8,letterSpacing:2}}>TODAY</span>}
+                  </div>
+                </div>
+                <button onClick={()=>setShowModal(true)}
+                  style={{background:C,color:'#000',border:'none',borderRadius:8,padding:'8px 14px',fontSize:12,fontWeight:700,fontFamily:'monospace',letterSpacing:1}}>
+                  + ADD
+                </button>
+              </div>
+
+              {/* Workout advice for selected date */}
+              {selAdvice && (
+                <div style={{background:selAdvice.color+'18',borderLeft:`3px solid ${selAdvice.color}`,borderRadius:6,padding:'10px 12px',marginBottom:10}}>
+                  <div style={{display:'flex',gap:8,alignItems:'center'}}>
+                    <span style={{fontSize:16}}>{selAdvice.icon}</span>
+                    <div>
+                      <div style={{fontSize:12,fontWeight:700,color:selAdvice.color}}>{selAdvice.title}</div>
+                      <div style={{fontSize:11,color:'#aaa',marginTop:2,lineHeight:1.5}}>{selAdvice.msg}</div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Events for selected date */}
+              {selEvents.length === 0 ? (
+                <div style={{fontSize:12,color:'#333',textAlign:'center',padding:'12px 0'}}>No events — tap + Add to schedule something</div>
+              ) : (
+                <div className="event-list" style={{margin:0}}>
+                  {selEvents.map(e=>(
+                    <div key={e.id} className="event-item">
+                      <div className="event-dot" style={{background:e.color}}/>
+                      <div style={{flex:1}}>
+                        <div className="event-title">{e.title}</div>
+                        {e.time&&<div className="event-time">{e.time}</div>}
+                      </div>
+                      <button className="event-del" onClick={()=>delEvent(e.id)}>✕</button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Upcoming events */}
+            <div className="mono" style={{fontSize:8,letterSpacing:4,color:'#333',marginBottom:8}}>UPCOMING EVENTS</div>
+            {(() => {
+              const todayD = new Date(todayKey+'T00:00:00');
+              const upcoming = events
+                .filter(e => new Date(e.date+'T00:00:00') >= todayD)
+                .sort((a,b) => a.date.localeCompare(b.date))
+                .slice(0, 8);
+              if (!upcoming.length) return <div style={{fontSize:12,color:'#333',padding:'12px 0'}}>No upcoming events</div>;
+              return upcoming.map(e=>(
+                <div key={e.id} className="event-item">
+                  <div className="event-dot" style={{background:e.color}}/>
+                  <div style={{flex:1}}>
+                    <div className="event-title" style={{fontSize:12}}>{e.title}</div>
+                    <div className="event-time">{new Date(e.date+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}{e.time?` · ${e.time}`:''}</div>
+                  </div>
+                  <button className="event-del" onClick={()=>{setSelDate(e.date);delEvent(e.id);}}>✕</button>
+                </div>
+              ));
+            })()}
+          </div>
+        )}
+      </div>
+
+      {/* ADD EVENT MODAL */}
+      {showModal && (
+        <div className="modal-bg" onClick={e=>e.target===e.currentTarget&&setShowModal(false)}>
+          <div className="modal">
+            <div className="modal-title">Add Event — {new Date(selDate+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}</div>
+            <input className="modal-input" placeholder="Event title (e.g. Practice, Game, Rest...)"
+              value={newTitle} onChange={e=>setNewTitle(e.target.value)}
+              onKeyDown={e=>e.key==='Enter'&&addEvent()} autoFocus/>
+            <input className="modal-input" placeholder="Time (e.g. 7:00–10:00 AM) — optional"
+              value={newTime} onChange={e=>setNewTime(e.target.value)}/>
+            {/* Type selector */}
+            <div style={{display:'flex',gap:6,marginBottom:10,flexWrap:'wrap'}}>
+              {[["custom","Custom"],["camp","Practice"],["camp_weights","Weights+Practice"],["game","Game/Scrimmage"]].map(([val,lbl])=>(
+                <button key={val} onClick={()=>setNewType(val)}
+                  style={{background:newType===val?'#2a2a2a':'#1a1a1a',border:`1px solid ${newType===val?'#555':'#2a2a2a'}`,color:newType===val?'#e8e8e8':'#555',borderRadius:6,padding:'5px 10px',fontSize:11,fontFamily:'monospace'}}>
+                  {lbl}
+                </button>
+              ))}
+            </div>
+            <div className="color-row">
+              {EVENT_COLORS.map(col=>(
+                <div key={col} className={`color-swatch${newColor===col?' active':''}`}
+                  style={{background:col}} onClick={()=>setNewColor(col)}/>
+              ))}
+            </div>
+            <div className="modal-btns">
+              <button className="modal-btn" onClick={()=>setShowModal(false)}
+                style={{background:'#1a1a1a',color:'#555',border:'1px solid #2a2a2a'}}>Cancel</button>
+              <button className="modal-btn" onClick={addEvent}
+                style={{background:newColor,color:'#000'}}>Add Event</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("app")).render(<App/>);
+
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>{
+    navigator.serviceWorker.register("sw.js").catch(console.error);
+  });
+}
+</script>
+</body>
+</html>
