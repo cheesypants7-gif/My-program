@@ -2,7 +2,7 @@
   "name": "MY PROGRAM",
   "short_name": "MY PROGRAM",
   "description": "8-Week Lineman Pre-Season Training & Nutrition Schedule",
-  "start_url": "/index.html",
+  "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0a0a0a",
   "theme_color": "#0a0a0a",
